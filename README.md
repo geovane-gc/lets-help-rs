@@ -1,73 +1,74 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# Let's Help RS
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+REST API to register and find donation collection points for the 2024 floods in Rio Grande do Sul, Brazil.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## About
 
-## Description
+During the May 2024 floods in Rio Grande do Sul, people needed to know where to drop off donations. This NestJS back-end stores collection points (description + coordinates) in PostgreSQL and lets clients list them, optionally near a given location, plus helper endpoints to list Brazilian states and cities. There is no front-end in this repository.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Status
 
-## Installation
+**Functional but incomplete.** Creating, listing (with location filter) and fetching collection points works, and `npm run build` plus the test suite (2 tests) pass. However, there is no way to update or delete a point, and the `reviews` field exists in the schema with no endpoint to use it. Last activity: May 2024.
 
-```bash
-$ npm install
-```
+Implemented ✅
+- `POST /collect-points` – register a collection point (`src/modules/collect-point/infra/controllers/collect-point.controller.ts`)
+- `GET /collect-points` – list points, optionally filtered by latitude/longitude within a radius
+- `GET /collect-points/:id` – get a single point
+- `GET /location/states` and `GET /location/cities/:stateId` – Brazilian states and cities (`src/modules/location`)
+- Swagger docs at `/doc`, request throttling, validation with class-validator
+- Prisma schema + migrations (`prisma/`), docker-compose for app + Postgres, CI running build and tests (`.github/workflows/main.yaml`)
 
-## Running the app
+Missing / partial 🚧
+- No update or delete endpoints for collection points
+- `reviews` counter is stored but never changed by any endpoint
+- No authentication/moderation for who can register points
+- Test coverage is minimal (one spec file under vitest)
+
+## Tech stack
+
+Node.js, NestJS 10, TypeScript, Prisma 5, PostgreSQL, Swagger, Vitest.
+
+## Getting started
+
+Prerequisites: Node.js 18+, npm (or pnpm, a `pnpm-lock.yaml` is included), and PostgreSQL (or Docker with the provided `docker-compose.yml`).
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+git clone https://github.com/geovane-gc/lets-help-rs.git
+cd lets-help-rs
+npm install --legacy-peer-deps
+cp .env.example .env
+npx prisma migrate deploy   # apply migrations to the database in DATABASE_URL
 ```
 
-## Test
+Environment variables (`.env.example`):
+
+| Variable | Example | Description |
+|---|---|---|
+| `DB_PROVIDER`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SCHEMA` | `postgresql`, `localhost`, `5432`, `letshelprs`, ... | Database connection parts |
+| `DATABASE_URL` / `DATABASE_URL_WITH_SCHEMA` | built from the values above | Connection string used by Prisma |
+| `NODE_ENV` | `development` | Environment |
+| `SERVER_PORT` | `3000` | HTTP port |
+| `CREATION_ACCURACY_RADIUS_IN_DEGREES` | `0.005` | Radius used when creating points |
+| `LOCALIZATION_ACCURACY_RADIUS_IN_DEGREES` | `0.3` | Radius used when searching by location |
+
+Run:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm run start:dev    # watch mode
+npm run build && npm run start:prod
+npm test             # vitest
+npm run lint
 ```
 
-## Support
+Or with Docker: `docker compose up` (starts Postgres and the app in dev mode).
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+API docs are served by Swagger at `http://localhost:<SERVER_PORT>/doc`.
 
-## Stay in touch
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
 
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## Roadmap
 
-## License
-
-Nest is [MIT licensed](LICENSE).
+- Update and delete endpoints for collection points
+- Endpoint to review/rate a collection point
+- Authentication or moderation for new points
+- More unit and e2e tests
