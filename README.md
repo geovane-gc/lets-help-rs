@@ -8,7 +8,7 @@ During the May 2024 floods in Rio Grande do Sul, people needed to know where to 
 
 ## Status
 
-**Functional but incomplete.** Creating, listing (with location filter) and fetching collection points works, and `npm run build` plus the test suite (2 tests) pass. However, there is no way to update or delete a point, and the `reviews` field exists in the schema with no endpoint to use it. Last activity: May 2024.
+**Complete.** The API does what it was built for during the 2024 floods: register collection points, find them by location, and look up Brazilian states and cities. `npm run build` and the test suite (2 tests) pass. Last activity: May 2024.
 
 Implemented ✅
 - `POST /collect-points` – register a collection point (`src/modules/collect-point/infra/controllers/collect-point.controller.ts`)
@@ -18,11 +18,11 @@ Implemented ✅
 - Swagger docs at `/doc`, request throttling, validation with class-validator
 - Prisma schema + migrations (`prisma/`), docker-compose for app + Postgres, CI running build and tests (`.github/workflows/main.yaml`)
 
-Missing / partial 🚧
-- No update or delete endpoints for collection points
-- `reviews` counter is stored but never changed by any endpoint
-- No authentication/moderation for who can register points
-- Test coverage is minimal (one spec file under vitest)
+Out of scope 💡 (ideas, not planned)
+- Update and delete endpoints for collection points
+- An endpoint for the `reviews` counter (the field exists in the schema but nothing changes it)
+- Authentication/moderation for who can register points
+- Broader test coverage (one spec file under vitest)
 
 ## Tech stack
 
@@ -65,10 +65,3 @@ Or with Docker: `docker compose up` (starts Postgres and the app in dev mode).
 API docs are served by Swagger at `http://localhost:<SERVER_PORT>/doc`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
-
-## Roadmap
-
-- Update and delete endpoints for collection points
-- Endpoint to review/rate a collection point
-- Authentication or moderation for new points
-- More unit and e2e tests
